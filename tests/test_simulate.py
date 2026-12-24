@@ -2,7 +2,7 @@
 
 from line_sim.config import load_scenarios
 from line_sim.simulate import run_day
-from tests.conftest import make_scenario
+from tests.conftest import make_scenario, scenario_with
 
 
 def test_deterministic_line_output():
@@ -66,3 +66,38 @@ def test_days_are_not_all_identical():
     s = load_scenarios("config/scenarios.yaml")["baseline"]
     outputs = {d.units_done for d in run_days(s, 30, seed=1)}
     assert len(outputs) > 1
+
+
+RECEIVE = "Receive & inspect casting"
+
+
+def test_reliable_supplier_no_parts_starvation():
+    s = scenario_with(casting_on_time=1.0, start_casting=100)
+    r = run_day(s, seed=1)
+    assert r.state_minutes[RECEIVE]["starved_parts"] == 0
+
+
+def test_late_supplier_causes_parts_starvation():
+    s = scenario_with(casting_on_time=0.0, start_casting=2, late_delay_mean_min=300)
+    r = run_day(s, seed=1)
+    assert r.state_minutes[RECEIVE]["starved_parts"] > 60
+
+
+def test_stations_without_parts_never_parts_starved():
+    s = scenario_with(casting_on_time=0.0, start_casting=2, late_delay_mean_min=300)
+    r = run_day(s, seed=1)
+    for name in ("Root grinding", "Cooling-hole drilling", "Final inspection", "Pack"):
+        assert r.state_minutes[name]["starved_parts"] == 0, name
+
+
+def test_states_still_add_up_with_parts():
+    r = run_day(scenario_with(casting_on_time=0.0, start_casting=2), seed=4)
+    for name, minutes in r.state_minutes.items():
+        assert abs(sum(minutes.values()) - 480) < 1e-6, name
+
+
+def test_supplier_driven_now_misses_target():
+    from line_sim.simulate import run_days
+    from line_sim.summary import summarize
+    s = load_scenarios("config/scenarios.yaml")["supplier_driven"]
+    assert summarize(run_days(s, 200, seed=1), s)["mean_units"] < s.daily_demand

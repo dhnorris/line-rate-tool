@@ -1,7 +1,5 @@
 """Tests for line_sim/summary.py — the code Drew writes (tests written by Claude)."""
 
-import pytest
-
 from line_sim.config import load_scenarios
 from line_sim.simulate import DayResult, run_days
 from line_sim.summary import summarize
@@ -29,4 +27,5 @@ def test_baseline_misses_target():
     out = summarize(run_days(s, 200, seed=1), s)
     assert out["mean_units"] < s.daily_demand
     assert out["pct_days_on_target"] < 50
-    assert out["mean_units"] == pytest.approx(480 / 13, abs=1.0)
+    # Drilling caps the line near 480 / 13 = 37 a day; late castings pull it lower.
+    assert 30 <= out["mean_units"] <= 480 / 13
