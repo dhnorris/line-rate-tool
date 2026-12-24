@@ -3,7 +3,6 @@ baseline:
   shift_minutes: 480  # one 8-hour shift of working time
   daily_demand: 40  # blades needed per day -> takt = 480 / 40 = 12 min
   buffer_capacity: 2  # how many blades can wait between two stations
-  start_wip: 1 # blades already waiting between stations at start shift
   stations:
     - name: Receive & inspect casting
       mean_min: 6
@@ -46,7 +45,6 @@ bottleneck_driven:
   shift_minutes: 480  # one 8-hour shift of working time
   daily_demand: 40  # blades needed per day -> takt = 480 / 40 = 12 min
   buffer_capacity: 2  # how many blades can wait between two stations
-  start_wip: 1 # blades already waiting between stations at start shift
   stations:
     - name: Receive & inspect casting
       mean_min: 6
@@ -89,7 +87,6 @@ supplier_driven:
   shift_minutes: 480  # one 8-hour shift of working time
   daily_demand: 40  # blades needed per day -> takt = 480 / 40 = 12 min
   buffer_capacity: 2  # how many blades can wait between two stations
-  start_wip: 1 # blades already waiting between stations at start shift
   stations:
     - name: Receive & inspect casting
       mean_min: 6

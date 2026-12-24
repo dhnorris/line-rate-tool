@@ -41,7 +41,6 @@ class Scenario:
     shift_minutes: float
     daily_demand: int
     buffer_capacity: int
-    start_wip: int
     stations: list[StationSpec]
     suppliers: list[SupplierSpec]
     start_parts: dict[str, int]
@@ -116,7 +115,6 @@ def _parse_scenario(name: str, data: dict) -> Scenario:
         shift_minutes=_number(data, "shift_minutes", name, minimum=0, strict=True),
         daily_demand=_number(data, "daily_demand", name, minimum=0, strict=True, whole=True),
         buffer_capacity=_number(data, "buffer_capacity", name, minimum=1, whole=True),
-        start_wip=_number(data, "start_wip", name, minimum=0, whole=True),
         stations=stations,
         suppliers=suppliers,
         start_parts=start_parts,

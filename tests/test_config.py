@@ -33,7 +33,6 @@ test_line:
   shift_minutes: 480
   daily_demand: {demand}
   buffer_capacity: 2
-  start_wip: 1
   stations:
     - name: Drill
       mean_min: {mean}

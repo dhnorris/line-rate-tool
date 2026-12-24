@@ -1,0 +1,48 @@
+"""Tests for line_sim/simulate.py (written by Claude)."""
+
+from line_sim.config import load_scenarios
+from line_sim.simulate import run_day
+from tests.conftest import make_scenario
+
+
+def test_deterministic_line_output():
+    # 3 stations at 5, 10, 5 minutes, no randomness, 105-minute shift, starting
+    # empty (warmup=0). First blade done at minute 20 (5 + 10 + 5), then one every
+    # 10 minutes (the 10-minute middle station is the bottleneck): 20, 30, ... 100 = 9.
+    r = run_day(make_scenario([5, 10, 5], shift=105), seed=1, warmup=0)
+    assert r.units_done == 9
+
+
+def test_states_add_up_to_shift():
+    r = run_day(load_scenarios("config/scenarios.yaml")["baseline"], seed=1)
+    for station, minutes in r.state_minutes.items():
+        assert abs(sum(minutes.values()) - 480) < 1e-6, station
+
+
+def test_warmed_up_line_runs_at_bottleneck_pace():
+    # After warm-up the line is already full, so a 100-minute shift finishes
+    # one blade every 10 minutes: about 10 blades (no fill-up time lost).
+    r = run_day(make_scenario([5, 10, 5], shift=100), seed=1)
+    assert r.units_done in (10, 11)
+
+
+def test_station_after_bottleneck_is_starved():
+    r = run_day(make_scenario([5, 10, 5], shift=105), seed=1)
+    s3 = r.state_minutes["S3"]
+    assert s3["starved_upstream"] > s3["working"]
+
+
+def test_station_before_bottleneck_gets_blocked():
+    r = run_day(make_scenario([5, 10, 5], shift=105), seed=1)
+    assert r.state_minutes["S1"]["blocked"] > 0
+
+
+def test_same_seed_same_day():
+    s = load_scenarios("config/scenarios.yaml")["baseline"]
+    assert run_day(s, seed=3) == run_day(s, seed=3)
+
+
+def test_baseline_capped_by_drilling():
+    # Drilling averages 13 min, so a 480-min shift can't finish many more than 480/13 = 37.
+    r = run_day(load_scenarios("config/scenarios.yaml")["baseline"], seed=1)
+    assert 30 <= r.units_done <= 40
