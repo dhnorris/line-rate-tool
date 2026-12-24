@@ -46,3 +46,23 @@ def test_baseline_capped_by_drilling():
     # Drilling averages 13 min, so a 480-min shift can't finish many more than 480/13 = 37.
     r = run_day(load_scenarios("config/scenarios.yaml")["baseline"], seed=1)
     assert 30 <= r.units_done <= 40
+
+
+def test_run_days_gives_one_result_per_day():
+    from line_sim.simulate import run_days
+    s = load_scenarios("config/scenarios.yaml")["baseline"]
+    assert len(run_days(s, 5, seed=1)) == 5
+
+
+def test_same_seed_same_results():
+    from line_sim.simulate import run_days
+    s = load_scenarios("config/scenarios.yaml")["baseline"]
+    assert run_days(s, 20, seed=7) == run_days(s, 20, seed=7)
+
+
+def test_days_are_not_all_identical():
+    # Variability means different days should give different outputs.
+    from line_sim.simulate import run_days
+    s = load_scenarios("config/scenarios.yaml")["baseline"]
+    outputs = {d.units_done for d in run_days(s, 30, seed=1)}
+    assert len(outputs) > 1

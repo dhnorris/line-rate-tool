@@ -113,3 +113,9 @@ def run_day(s: Scenario, seed: int, warmup: float = WARMUP_MINUTES) -> DayResult
         units_done=done["units"],
         state_minutes={spec.name: dict(clock.minutes) for spec, clock in zip(s.stations, clocks)},
     )
+
+
+def run_days(s: Scenario, n_days: int, seed: int) -> list[DayResult]:
+    """Simulate `n_days` separate shifts. Day i uses seed + i, so the whole
+    set is repeatable: same scenario + same seed -> identical results."""
+    return [run_day(s, seed + i) for i in range(n_days)]
