@@ -41,3 +41,89 @@ baseline:
   start_parts:                 # on-hand inventory at shift start
     casting: 12
     coating_material: 30
+
+bottleneck_driven:
+  shift_minutes: 480  # one 8-hour shift of working time
+  daily_demand: 40  # blades needed per day -> takt = 480 / 40 = 12 min
+  buffer_capacity: 2  # how many blades can wait between two stations
+  start_wip: 1 # blades already waiting between stations at start shift
+  stations:
+    - name: Receive & inspect casting
+      mean_min: 6
+      cv: 0.15
+      part: casting
+    - name: Root grinding
+      mean_min: 10
+      cv: 0.15
+    - name: Cooling-hole drilling
+      mean_min: 14    # over the 12-min takt -> the bottleneck
+      cv: 0.15
+    - name: Coating
+      mean_min: 9
+      cv: 0.15
+      part: coating_material
+    - name: Final inspection
+      mean_min: 11
+      cv: 0.15
+    - name: Pack
+      mean_min: 5
+      cv: 0.15
+  suppliers:
+    - part: casting
+      name: Foundry (castings)
+      delivery_qty: 30
+      delivery_minute: 120     # scheduled 2 hours into the shift
+      on_time_rate: 1.0       # 100% on time - the reliable supplier
+      late_delay_mean_min: 180 # when late, about 3 hours late on average
+    - part: coating_material
+      name: Coating supplier
+      delivery_qty: 25
+      delivery_minute: 60
+      on_time_rate: 0.95       # reliable
+      late_delay_mean_min: 60
+  start_parts:                 # on-hand inventory at shift start
+    casting: 12
+    coating_material: 30
+
+supplier_driven:
+  shift_minutes: 480  # one 8-hour shift of working time
+  daily_demand: 40  # blades needed per day -> takt = 480 / 40 = 12 min
+  buffer_capacity: 2  # how many blades can wait between two stations
+  start_wip: 1 # blades already waiting between stations at start shift
+  stations:
+    - name: Receive & inspect casting
+      mean_min: 6
+      cv: 0.15
+      part: casting
+    - name: Root grinding
+      mean_min: 10
+      cv: 0.15
+    - name: Cooling-hole drilling
+      mean_min: 11    # under the 12-min takt
+      cv: 0.15
+    - name: Coating
+      mean_min: 9
+      cv: 0.15
+      part: coating_material
+    - name: Final inspection
+      mean_min: 11
+      cv: 0.15
+    - name: Pack
+      mean_min: 5
+      cv: 0.15
+  suppliers:
+    - part: casting
+      name: Foundry (castings)
+      delivery_qty: 30
+      delivery_minute: 120     # scheduled 2 hours into the shift
+      on_time_rate: 0.50       # 50% on time - the unreliable supplier
+      late_delay_mean_min: 180 # when late, about 3 hours late on average
+    - part: coating_material
+      name: Coating supplier
+      delivery_qty: 25
+      delivery_minute: 60
+      on_time_rate: 0.95       # reliable
+      late_delay_mean_min: 60
+  start_parts:                 # on-hand inventory at shift start
+    casting: 12
+    coating_material: 30
